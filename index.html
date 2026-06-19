@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace Portaal — Bouwplan</title>
+<style>
+  :root{
+    --paper:#F4F1EA;
+    --ink:#1F2420;
+    --ink-soft:#54584F;
+    --line:#D8D2C3;
+    --moss:#3C5A40;
+    --moss-soft:#E3E9DE;
+    --rust:#A8552C;
+    --rust-soft:#F1DECB;
+    --done:#7C9473;
+    --card:#FFFEFA;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    padding:0 0 80px 0;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px;}
+
+  /* HEADER */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:48px 0 28px 0;
+    margin-bottom:8px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--rust);
+    margin:0 0 14px 0;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:42px;
+    line-height:1.08;
+    margin:0 0 14px 0;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    font-size:16px;
+    color:var(--ink-soft);
+    max-width:560px;
+    margin:0 0 28px 0;
+  }
+  .meta-row{display:flex;gap:28px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ink-soft);}
+  .meta-row span b{color:var(--ink);font-weight:600;}
+
+  /* PROGRESS */
+  .progress-block{margin:28px 0 0 0;}
+  .progress-track{
+    width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:var(--moss);border-radius:3px;
+    transition:width .4s ease;
+    width:0%;
+  }
+  .progress-label{
+    font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:8px;
+    display:flex;justify-content:space-between;
+  }
+
+  /* PHASE NAV */
+  nav.phasenav{
+    display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+    margin:28px 0 36px 0;
+  }
+  nav.phasenav button{
+    flex:1;background:var(--card);border:none;border-right:1px solid var(--line);
+    padding:12px 8px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+    color:var(--ink-soft);cursor:pointer;text-transform:uppercase;
+  }
+  nav.phasenav button:last-child{border-right:none;}
+  nav.phasenav button.active{background:var(--moss);color:var(--paper);}
+  nav.phasenav button .dot{
+    display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line);margin-right:6px;
+  }
+  nav.phasenav button.complete .dot{background:var(--done);}
+  nav.phasenav button.active .dot{background:var(--paper);}
+
+  /* PHASE SECTION */
+  .phase{
+    display:none;
+    margin-bottom:48px;
+  }
+  .phase.visible{display:block;}
+  .phase-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px;margin-bottom:4px;
+  }
+  .phase-head .ph-title{
+    font-family:var(--serif);font-size:24px;font-weight:600;
+  }
+  .phase-head .ph-time{
+    font-family:var(--mono);font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;
+  }
+  .phase-note{
+    font-size:14px;color:var(--ink-soft);margin:14px 0 22px 0;max-width:600px;
+  }
+
+  /* STEP CARD */
+  .step{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    display:flex;gap:14px;align-items:flex-start;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .step.done{
+    background:var(--moss-soft);
+    border-color:var(--done);
+  }
+  .step.done .step-title{ text-decoration:line-through; color:var(--ink-soft); text-decoration-color: var(--done);}
+
+  .checkbox{
+    flex-shrink:0;width:22px;height:22px;border-radius:6px;
+    border:1.5px solid var(--ink-soft);
+    cursor:pointer;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--paper);
+  }
+  .step.done .checkbox{background:var(--done);border-color:var(--done);}
+  .checkbox svg{width:13px;height:13px;opacity:0;}
+  .step.done .checkbox svg{opacity:1;}
+
+  .step-body{flex:1;}
+  .step-num{
+    font-family:var(--mono);font-size:11px;color:var(--rust);margin-bottom:3px;letter-spacing:.04em;
+  }
+  .step-title{
+    font-size:15px;font-weight:600;margin-bottom:4px;
+  }
+  .step-note{
+    font-size:13px;color:var(--ink-soft);
+  }
+  .step-tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{
+    font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.04em;
+    padding:3px 8px;border-radius:5px;background:var(--rust-soft);color:var(--rust);
+  }
+  .tag.code{background:#E5E1F5;color:#4B3F8A;}
+  .tag.nocode{background:var(--moss-soft);color:var(--moss);}
+
+  /* notes textarea per step */
+  textarea.step-notes{
+    width:100%;margin-top:10px;border:1px solid var(--line);border-radius:6px;
+    background:var(--paper);font-family:var(--sans);font-size:13px;color:var(--ink);
+    padding:8px 10px;resize:vertical;min-height:0;height:0;overflow:hidden;
+    transition:height .15s ease, min-height .15s ease, padding .15s ease;
+  }
+  textarea.step-notes.open{min-height:54px;height:auto;padding:8px 10px;}
+
+  .addnote-btn{
+    font-family:var(--mono);font-size:11px;color:var(--ink-soft);background:none;border:none;
+    cursor:pointer;margin-top:8px;padding:0;text-decoration:underline;text-underline-offset:2px;
+  }
+
+  /* FOOTER */
+  footer{
+    margin-top:60px;padding-top:24px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  }
+  .reset-btn{
+    font-family:var(--mono);font-size:11px;color:var(--rust);background:none;border:1px solid var(--rust-soft);
+    border-radius:6px;padding:6px 12px;cursor:pointer;
+  }
+  .reset-btn:hover{background:var(--rust-soft);}
+
+  @media (max-width:600px){
+    h1{font-size:30px;}
+    nav.phasenav{flex-wrap:wrap;}
+    nav.phasenav button{flex:1 1 50%;border-bottom:1px solid var(--line);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Eigen beheer · Geen abonnementen · Stap voor stap</p>
+    <h1>Marketplace klantvragen portaal</h1>
+    <p class="sub">Eén platform voor alle binnenkomende klantvragen van Bol.com, Amazon, Kaufland, Allegro, Praxis en Brico — gebouwd op je eigen server, met Claude Code als bouwer.</p>
+    <div class="meta-row">
+      <span>Kanalen: <b>6</b></span>
+      <span>Fases: <b>3</b></span>
+      <span>Stand: <b id="metaCount">0 / 0 stappen</b></span>
+    </div>
+    <div class="progress-block">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label">
+        <span id="progressPct">0% voltooid</span>
+        <span>Voortgang wordt lokaal in je browser opgeslagen</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="phasenav" id="phaseNav"></nav>
+
+  <div id="phasesContainer"></div>
+
+  <footer>
+    <span>Bouwplan · laatst aangepast voor eigen server-deploy · geen externe afhankelijkheden</span>
+    <button class="reset-btn" id="resetBtn">Voortgang resetten</button>
+  </footer>
+
+</div>
+
+<script>
+const DATA = [
+  {
+    id: "fase1",
+    title: "Basis: database + inbox-structuur",
+    time: "1–2 weken",
+    note: "Het fundament. Hier komt nog geen marketplace bij kijken — dit is de kale schil waar straks alle berichten in landen.",
+    steps: [
+      {
+        title: "Claude Code installeren op je server",
+        note: "Via SSH inloggen op je server, daarna Claude Code installeren volgens de officiële instructies (npm-based installatie).",
+        tags: ["code"]
+      },
+      {
+        title: "Nieuw project opzetten",
+        note: "Map aanmaken voor het project, Claude Code starten en uitleggen wat je wilt bouwen: een webapplicatie die klantberichten van meerdere marketplaces toont.",
+        tags: ["code"]
+      },
+      {
+        title: "Database opzetten (PostgreSQL)",
+        note: "Tabellen voor: berichten, klanten, marketplace-bron, status (open/beantwoord), agent-toewijzing.",
+        tags: ["code"]
+      },
+      {
+        title: "Basis webpagina: ticketlijst",
+        note: "Eén pagina die alle berichten toont uit de database, ongeacht welke marketplace de bron is.",
+        tags: ["code"]
+      },
+      {
+        title: "Login en beveiliging instellen",
+        note: "Zorg dat alleen jij (en eventueel collega's) bij het portaal kunnen — simpele login met wachtwoord is genoeg om mee te starten.",
+        tags: ["code"]
+      }
+    ]
+  },
+  {
+    id: "fase2",
+    title: "Eerste marketplace: Bol.com — lezen + antwoorden",
+    time: "1–2 weken",
+    note: "Dit is je belangrijkste mijlpaal: het bewijs dat het hele concept werkt. Eén kanaal, volledig functioneel, voordat je verder uitbreidt.",
+    steps: [
+      {
+        title: "Retailer API-credentials aanvragen bij Bol.com",
+        note: "Partnerplatform → Instellingen → API-credentials. Let op: alleen de Retailer API is nodig, niet de Advertising API.",
+        tags: ["nocode"]
+      },
+      {
+        title: "Credentials veilig opslaan op de server",
+        note: "Nooit in de chat delen — Claude Code zet een apart configuratiebestand (.env) klaar waarin jij deze zelf invult.",
+        tags: ["code"]
+      },
+      {
+        title: "Connector bouwen: berichten ophalen",
+        note: "Een achtergrondtaak die periodiek nieuwe Bol.com-berichten ophaalt en in je database zet.",
+        tags: ["code"]
+      },
+      {
+        title: "Antwoordveld bouwen in de inbox",
+        note: "Tekstveld onder elk bericht. Bij versturen: roept de Bol.com Retailer API aan om het antwoord daadwerkelijk terug te sturen naar de klant.",
+        tags: ["code"]
+      },
+      {
+        title: "Testen met echte berichten",
+        note: "Eén compleet rondje: bericht komt binnen → jij ziet het in je eigen portaal → jij beantwoordt → klant ziet antwoord op Bol.com.",
+        tags: ["nocode"]
+      }
+    ]
+  },
+  {
+    id: "fase3",
+    title: "Overige marketplaces toevoegen",
+    time: "per kanaal 1–2 weken",
+    note: "Zelfde patroon als Bol.com, kanaal voor kanaal. Praxis/Brico is de uitzondering — daar verloopt het via e-mail in plaats van een API.",
+    steps: [
+      {
+        title: "Amazon SP-API connector",
+        note: "Selling Partner API-toegang aanvragen via Amazon Seller Central, daarna dezelfde opzet als Bol.com.",
+        tags: ["code"]
+      },
+      {
+        title: "Kaufland Seller API connector",
+        note: "API-toegang aanvragen via het Kaufland Seller Portal.",
+        tags: ["code"]
+      },
+      {
+        title: "Allegro REST API connector",
+        note: "Developer-account aanmaken bij Allegro, OAuth-toegang regelen voor de messaging-endpoints.",
+        tags: ["code"]
+      },
+      {
+        title: "Praxis/Brico: e-mail naar inbox koppeling",
+        note: "Inkomende e-mails automatisch laten verschijnen in dezelfde inbox. Antwoorden verloopt hier als automatische e-mail terug, niet via een API.",
+        tags: ["code"]
+      },
+      {
+        title: "Filters en labels per marketplace",
+        note: "Zodat je per kanaal kunt filteren en overzicht houdt zodra alle zes kanalen binnenkomen.",
+        tags: ["code"]
+      }
+    ]
+  },
+  {
+    id: "fase4",
+    title: "Later, optioneel: kennisbank + AI-suggesties",
+    time: "naar wens",
+    note: "Pas oppakken zodra het kernplatform stabiel draait. Dit is een laag bovenop het bestaande systeem — niets hoeft hiervoor herbouwd te worden.",
+    steps: [
+      {
+        title: "Kennisbank-spreadsheet opbouwen",
+        note: "Vraag · Antwoord · Alternatieven · Categorie · Marketplace · Taal — 30-50 meestgestelde vragen.",
+        tags: ["nocode"]
+      },
+      {
+        title: "Kennisbank importeren in eigen database",
+        note: "Vanuit de spreadsheet rechtstreeks in een nieuwe tabel.",
+        tags: ["code"]
+      },
+      {
+        title: "Claude API koppelen",
+        note: "Bij elk binnenkomend bericht: zoek relevante kennisbankartikelen, genereer een conceptantwoord.",
+        tags: ["code"]
+      },
+      {
+        title: "Conceptantwoord in het antwoordvenster tonen",
+        note: "Agent keurt goed, past aan, of negeert het voorstel volledig — altijd met goedkeuring, nooit automatisch verstuurd zonder controle.",
+        tags: ["code"]
+      }
+    ]
+  }
+];
+
+const STORAGE_KEY = "mp_portal_plan_progress_v1";
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function saveState(state){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+let state = loadState();
+let activePhase = DATA[0].id;
+
+function totalSteps(){
+  return DATA.reduce((sum, p) => sum + p.steps.length, 0);
+}
+function doneSteps(){
+  let count = 0;
+  DATA.forEach(p => p.steps.forEach((s, i) => {
+    const key = p.id + "_" + i;
+    if(state[key] && state[key].done) count++;
+  }));
+  return count;
+}
+function phaseComplete(phase){
+  return phase.steps.every((s, i) => {
+    const key = phase.id + "_" + i;
+    return state[key] && state[key].done;
+  });
+}
+
+function renderNav(){
+  const nav = document.getElementById("phaseNav");
+  nav.innerHTML = "";
+  DATA.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.className = (p.id === activePhase ? "active " : "") + (phaseComplete(p) ? "complete" : "");
+    btn.innerHTML = '<span class="dot"></span>Fase ' + (idx+1);
+    btn.onclick = () => { activePhase = p.id; render(); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderPhases(){
+  const container = document.getElementById("phasesContainer");
+  container.innerHTML = "";
+  DATA.forEach(p => {
+    const section = document.createElement("section");
+    section.className = "phase" + (p.id === activePhase ? " visible" : "");
+
+    const head = document.createElement("div");
+    head.className = "phase-head";
+    head.innerHTML = '<span class="ph-title">' + p.title + '</span><span class="ph-time">' + p.time + '</span>';
+    section.appendChild(head);
+
+    const note = document.createElement("p");
+    note.className = "phase-note";
+    note.textContent = p.note;
+    section.appendChild(note);
+
+    p.steps.forEach((s, i) => {
+      const key = p.id + "_" + i;
+      const stepState = state[key] || { done:false, note:"" };
+
+      const stepEl = document.createElement("div");
+      stepEl.className = "step" + (stepState.done ? " done" : "");
+
+      const checkbox = document.createElement("div");
+      checkbox.className = "checkbox";
+      checkbox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      checkbox.onclick = () => {
+        stepState.done = !stepState.done;
+        state[key] = stepState;
+        saveState(state);
+        render();
+      };
+      stepEl.appendChild(checkbox);
+
+      const body = document.createElement("div");
+      body.className = "step-body";
+
+      const num = document.createElement("div");
+      num.className = "step-num";
+      num.textContent = "STAP " + (i+1);
+      body.appendChild(num);
+
+      const title = document.createElement("div");
+      title.className = "step-title";
+      title.textContent = s.title;
+      body.appendChild(title);
+
+      const noteEl = document.createElement("div");
+      noteEl.className = "step-note";
+      noteEl.textContent = s.note;
+      body.appendChild(noteEl);
+
+      const tagsEl = document.createElement("div");
+      tagsEl.className = "step-tags";
+      s.tags.forEach(t => {
+        const tag = document.createElement("span");
+        tag.className = "tag " + t;
+        tag.textContent = t === "code" ? "met Claude Code" : "geen code nodig";
+        tagsEl.appendChild(tag);
+      });
+      body.appendChild(tagsEl);
+
+      const addNoteBtn = document.createElement("button");
+      addNoteBtn.className = "addnote-btn";
+      addNoteBtn.textContent = stepState.note ? "Eigen notitie bewerken" : "+ Eigen notitie toevoegen";
+      const textarea = document.createElement("textarea");
+      textarea.className = "step-notes" + (stepState.note ? " open" : "");
+      textarea.placeholder = "Eigen aantekening, bijv. een datum of blocker...";
+      textarea.value = stepState.note || "";
+      textarea.oninput = () => {
+        stepState.note = textarea.value;
+        state[key] = stepState;
+        saveState(state);
+      };
+      addNoteBtn.onclick = () => {
+        textarea.classList.toggle("open");
+        if(textarea.classList.contains("open")) textarea.focus();
+      };
+      body.appendChild(addNoteBtn);
+      body.appendChild(textarea);
+
+      stepEl.appendChild(body);
+      section.appendChild(stepEl);
+    });
+
+    container.appendChild(section);
+  });
+}
+
+function renderProgress(){
+  const total = totalSteps();
+  const done = doneSteps();
+  const pct = total === 0 ? 0 : Math.round((done/total)*100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressPct").textContent = pct + "% voltooid";
+  document.getElementById("metaCount").textContent = done + " / " + total + " stappen";
+}
+
+function render(){
+  renderNav();
+  renderPhases();
+  renderProgress();
+}
+
+document.getElementById("resetBtn").onclick = () => {
+  if(confirm("Weet je zeker dat je alle voortgang wilt resetten? Dit kan niet ongedaan worden gemaakt.")){
+    state = {};
+    saveState(state);
+    render();
+  }
+};
+
+render();
+</script>
+</body>
+</html>
